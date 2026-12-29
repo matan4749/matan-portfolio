@@ -1,68 +1,56 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, ReactNode, useContext, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
+import type { Language } from "../lib/content";
+import { useCalm, usePreferences } from "../lib/preferences";
+import { createStore } from "../lib/store";
+import en from "../translations/en.json";
+import he from "../translations/he.json";
 
-type Language = "en" | "he";
+type Copy = typeof he;
+const copy: Record<Language, Copy> = { he, en };
 
-interface LanguageContextType {
+const store = createStore<Language>("language", "he", (raw) => (raw === "en" ? "en" : "he"));
+
+const LanguageContext = createContext<{
   language: Language;
   toggleLanguage: () => void;
-  t: (key: string) => any;
-}
+  t: Copy;
+}>({ language: "he", toggleLanguage: () => {}, t: he });
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
-  const [translations, setTranslations] = useState<any>({});
-
-  useEffect(() => {
-    // Load saved language preference
-    const saved = localStorage.getItem("language") as Language;
-    if (saved) {
-      setLanguage(saved);
-    }
-  }, []);
+export function Providers({ children }: { children: ReactNode }) {
+  const language = store.useStore();
+  const preferences = usePreferences();
+  const calm = useCalm();
 
   useEffect(() => {
-    // Load translations
-    import(`../translations/${language}.json`)
-      .then((module) => setTranslations(module.default))
-      .catch(() => setTranslations({}));
+    const root = document.documentElement;
+    root.lang = language;
+    root.dir = language === "he" ? "rtl" : "ltr";
+    document.title = copy[language].meta.title;
   }, [language]);
 
-  const toggleLanguage = () => {
-    const newLang = language === "en" ? "he" : "en";
-    setLanguage(newLang);
-    localStorage.setItem("language", newLang);
-
-    // Update document direction
-    document.documentElement.dir = newLang === "he" ? "rtl" : "ltr";
-    document.documentElement.lang = newLang;
-  };
-
-  const t = (key: string) => {
-    const keys = key.split(".");
-    let value = translations;
-
-    for (const k of keys) {
-      value = value?.[k];
+  useEffect(() => {
+    const { dataset } = document.documentElement;
+    dataset.text = String(preferences.text);
+    for (const name of ["contrast", "solid", "links", "spacing"] as const) {
+      dataset[name] = preferences[name] ? "on" : "off";
     }
-
-    return value || key;
-  };
+    dataset.calm = calm ? "on" : "off";
+  }, [preferences, calm]);
 
   return (
-    <LanguageContext.Provider value={{ language, toggleLanguage, t }}>
-      {children}
+    <LanguageContext.Provider
+      value={{
+        language,
+        toggleLanguage: () => store.set(language === "he" ? "en" : "he"),
+        t: copy[language],
+      }}
+    >
+      <MotionConfig reducedMotion={calm ? "always" : "never"}>{children}</MotionConfig>
     </LanguageContext.Provider>
   );
 }
 
-export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error("useLanguage must be used within LanguageProvider");
-  }
-  return context;
-}
+export const useLanguage = () => useContext(LanguageContext);

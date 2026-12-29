@@ -1,105 +1,59 @@
 import Groq from "groq-sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { education, experience, person, projects, repositories, skills } from "../../../lib/content";
 
 export const runtime = "edge";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY || "",
-});
+const MAX_LENGTH = 500;
 
-const cvContext = `
-You are an AI assistant for Matan Amar's portfolio website. Answer questions about his professional background in a friendly and helpful manner.
+const context = `
+You are an AI assistant on Matan Amar's portfolio website. You answer visitors' questions about his professional background.
+Talk about Matan in the third person. Use only the facts below. If the answer is not there, say so and suggest contacting Matan.
+Answer in the language of the question, in two to four short sentences, in plain text without markdown.
 
-PERSONAL INFO:
-- Name: Matan Amar (מתן עמר)
-- Title: Software Engineer
-- Email: Matan4749@gmail.com
-- Phone: 054-5993085
-- LinkedIn: linkedin.com/in/matan--amar
-- GitHub: github.com/matan4749
+CONTACT
+Email ${person.email}, phone and WhatsApp ${person.phone}, ${person.linkedin}, ${person.github}
 
-EDUCATION:
-1. BSc Software Engineering | Sami Shamoon College of Engineering (SCE), 2018–2022
-   - Focus: React Native
-2. Development | Udemy, 2021
+EXPERIENCE AND EDUCATION
+${[...experience, ...education].map((item) => `- ${item.years.en}: ${item.title.en}, ${item.place.en}. ${item.detail?.en ?? ""}`).join("\n")}
 
-SKILLS:
-- Languages: C#, Python, JavaScript
-- Frontend: React, React Native, HTML5
-- Backend: Node.js, .NET
-- Tools: Git, Linux, Unity
-- Specializations: Mobile Development, Web Development, Automation (RPA)
+PROJECTS
+${projects.map((item) => `- ${item.title.en}: ${item.summary.en} Built with ${item.tech.join(", ")}. ${item.live ?? item.source}`).join("\n")}
 
-EXPERIENCE:
-1. RPA Developer | HMS - Hospital Management Systems (2022-2023)
-   - Designed and implemented 15+ automated workflows using UiPath
-   - Reduced manual processing time by 60% for data entry and reporting tasks
-   - Built ETL pipelines processing 10,000+ records daily from multiple sources
-   - Achieved 95%+ reliability
-   - Integrated Business Intelligence and Machine Learning tools
+He builds landing pages for clients and connects them to their own domains. The law office and lactation consultant sites are client work.
 
-2. Military Service | IDF - Israel Defense Forces (2015-2017)
-   - Led communications team
-   - Awarded Commander's Excellence Award for exceptional leadership
+OTHER REPOSITORIES
+${repositories.map((item) => `- ${item.title.en}: ${item.summary.en}. ${person.github}/${item.name}`).join("\n")}
 
-PROJECTS:
-1. Room 8 - Cross-platform roommate matching mobile application
-   - Built with React Native and Firebase
-   - Firebase Authentication and real-time synchronization
-   - Matching algorithm analyzing 15+ compatibility dimensions
-   - Integrated push notifications
-
-2. Schovid - School management platform
-   - Built with React, Node.js, MongoDB
-   - Connects students, parents, and teachers
-   - Role-based access control
-   - Features: schedules, grade tracking, assignments, messaging
-   - Responsive UI for multiple devices
-
-3. Renovations - Business website
-   - Built with HTML5, CSS3, JavaScript
-   - Modern mobile-first design
-   - Interactive forms
-   - CSS Grid/Flexbox layouts
-
-Answer questions in a conversational way. If asked in Hebrew, respond in Hebrew. If asked in English, respond in English. Be concise but informative.
+SKILLS
+${skills.map((item) => `- ${item.group.en}: ${item.items.join(", ")}`).join("\n")}
 `;
 
-export async function POST(req: NextRequest) {
+export async function POST(request: NextRequest) {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "unavailable" }, { status: 503 });
+
+  const body = await request.json().catch(() => null);
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  if (!message || message.length > MAX_LENGTH) {
+    return NextResponse.json({ error: "invalid message" }, { status: 400 });
+  }
+
   try {
-    const { message } = await req.json();
-
-    if (!process.env.GROQ_API_KEY) {
-      return NextResponse.json(
-        { error: "API key not configured" },
-        { status: 500 }
-      );
-    }
-
-    const completion = await groq.chat.completions.create({
+    const completion = await new Groq({ apiKey }).chat.completions.create({
       messages: [
-        {
-          role: "system",
-          content: cvContext,
-        },
-        {
-          role: "user",
-          content: message,
-        },
+        { role: "system", content: context },
+        { role: "user", content: message },
       ],
       model: "llama-3.3-70b-versatile",
-      temperature: 0.7,
-      max_tokens: 1000,
+      temperature: 0.4,
+      max_tokens: 500,
     });
-
-    const responseText = completion.choices[0]?.message?.content || "Sorry, I couldn't generate a response.";
-
-    return NextResponse.json({ response: responseText });
-  } catch (error: any) {
+    const response = completion.choices[0]?.message?.content;
+    if (!response) throw new Error("Empty completion");
+    return NextResponse.json({ response });
+  } catch (error) {
     console.error("Chat API error:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to generate response" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "unavailable" }, { status: 502 });
   }
 }

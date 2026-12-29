@@ -1,61 +1,39 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Rubik } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Assistant, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "../contexts/LanguageContext";
+import { Providers } from "../contexts/LanguageContext";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const rubik = Rubik({
-  variable: "--font-rubik",
+const sans = Assistant({
+  variable: "--font-assistant",
   subsets: ["latin", "hebrew"],
-  weight: ["300", "400", "500", "600", "700", "800"],
 });
+
+const mono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["500"],
+});
+
+const title = "מתן עמר, מהנדס תוכנה";
+const description =
+  "מתן עמר, מהנדס תוכנה: פיתוח ווב, מובייל ואוטומציה. ניסיון, פרויקטים חיים ויצירת קשר.";
 
 export const metadata: Metadata = {
-  title: "מתן עמר - מהנדס תוכנה",
-  description: "Portfolio of Matan Amar - Software Engineer specializing in RPA, Unity development, and full-stack applications.",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "מתן עמר",
-  },
-  formatDetection: {
-    telephone: false,
-  },
-  openGraph: {
-    type: "website",
-    siteName: "מתן עמר - מהנדס תוכנה",
-    title: "מתן עמר - מהנדס תוכנה",
-    description: "Portfolio of Matan Amar - Software Engineer specializing in RPA, Unity development, and full-stack applications.",
-  },
-  icons: {
-    icon: '/icon.jpg',
-    apple: '/apple-icon.jpg',
-  },
+  title,
+  description,
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "מתן עמר" },
+  formatDetection: { telephone: false },
+  openGraph: { type: "website", siteName: title, title, description },
+  icons: { icon: "/icon.jpg", apple: "/apple-icon.jpg" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#c3c7cd", viewportFit: "cover" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
-      </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${rubik.variable} antialiased`}
-      >
-        <LanguageProvider>{children}</LanguageProvider>
+    <html lang="he" dir="rtl" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -15,44 +15,31 @@
 
 ## 👨‍💻 Overview
 
-My **personal portfolio website** — a dark-themed, animated showcase of my projects, skills, and experience as a Software Engineer. Supports both English and Hebrew (עברית).
-
-> 🔗 **Live:** [matan.life](https://matan.life)
+My personal portfolio, in Hebrew and English. The hero holds a glass lens you can drag and flick. Through it you see the same page made of its own source code, and scrolling takes you inside.
 
 <br/>
 
 ## 🖼️ Screenshots
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center"><strong>Hero Section</strong></td>
-      <td align="center"><strong>Tech Stack</strong></td>
-    </tr>
-    <tr>
-      <td><img src="https://raw.githubusercontent.com/matan4749/matan-portfolio/main/docs/screenshot-hero.png" width="480"/></td>
-      <td><img src="https://raw.githubusercontent.com/matan4749/matan-portfolio/main/docs/screenshot-stack.png" width="480"/></td>
-    </tr>
-    <tr>
-      <td align="center" colspan="2"><strong>Experience & Featured Projects</strong></td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center"><img src="https://raw.githubusercontent.com/matan4749/matan-portfolio/main/docs/screenshot-experience.png" width="700"/></td>
-    </tr>
-  </table>
-</div>
+<img src="docs/screenshot-hero.png" width="100%" alt="Hero with the glass lens"/>
+<img src="docs/screenshot-under.png" width="100%" alt="Inside the lens"/>
+<img src="docs/screenshot-projects.png" width="100%" alt="Live projects inside the iPhone"/>
 
 <br/>
 
 ## ✨ Features
 
-- 🌍 **Bilingual** — English / Hebrew (עברית) with full RTL support
-- 🌙 **Dark theme** — Deep navy/cyan color scheme with glowing accents
-- 💼 **Experience timeline** — RPA Developer at HMS, IDF service
-- 🛠️ **Tech Stack grid** — C#, Python, JS, TS, React, Node.js, Next.js
-- 🚀 **Featured Projects** — Room 8, ShopHub, and more
-- 💬 **Contact section** — Direct links to GitHub, LinkedIn, email, phone
-- ⚡ **Fast** — Next.js 16 with Turbopack
+- **Glass lens** with 1:1 dragging, momentum, soft edges and arrow-key control
+- **Liquid glass** that bends its background in Chromium and falls back to blur elsewhere
+- **Interactive iPhone** that opens the live projects, with real scrolling and a swipe-up home gesture
+- **Recruiter summary** in a sheet that can be dragged away
+- **AI assistant** that answers from the same content file as the page
+- **Accessibility menu**: text size, contrast, less motion, no transparency, link highlighting, text spacing
+- **English and Hebrew** with full RTL support
+
+The chat needs a `GROQ_API_KEY` environment variable. Without it, the ready-made questions still work.
+
+Projects, experience and skills all live in `lib/content.ts`. Rebuild the hero images with `node scripts/build-images.mjs <cutout.png>`.
 
 <br/>
 
@@ -62,7 +49,7 @@ My **personal portfolio website** — a dark-themed, animated showcase of my pro
 |-------|-----------|
 | Framework | Next.js 16 (App Router) |
 | Language | TypeScript 5 |
-| Styling | CSS Modules / Tailwind |
+| Styling | CSS, Tailwind base, Framer Motion |
 | i18n | Custom translations (EN / HE) |
 | Deployment | Vercel |
 
@@ -87,7 +74,9 @@ Open [http://localhost:3000](http://localhost:3000)
 matan-portfolio/
 ├── app/              # Next.js App Router pages
 ├── components/       # Reusable UI components
-├── contexts/         # React context (language, theme)
+├── contexts/         # Language and preferences
+├── lib/              # Content, preferences, glass effect
+├── scripts/          # Hero image builder
 ├── translations/     # EN / HE translation strings
 └── public/           # Static assets & images
 ```
