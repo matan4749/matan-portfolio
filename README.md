@@ -7,7 +7,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-007ACC?style=for-the-badge&logo=typescript)](https://typescriptlang.org)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20HE-blue?style=for-the-badge&logo=googletranslate&logoColor=white)]()
-[![Vercel](https://img.shields.io/badge/Deployed-Vercel-000?style=for-the-badge&logo=vercel)](https://matan.life)
+[![Vercel](https://img.shields.io/badge/Deployed-Vercel-000?style=for-the-badge&logo=vercel)](https://www.matanamar.xyz)
 
 </div>
 
@@ -85,7 +85,7 @@ matan-portfolio/
 
 <div align="center">
 
-Made with ❤️ by [Matan Amar](https://matan.life)
+Made with ❤️ by [Matan Amar](https://www.matanamar.xyz)
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=3,10,20&height=80&section=footer" width="100%"/>
 </div>
