@@ -45,9 +45,12 @@ export async function POST(request: NextRequest) {
         { role: "system", content: context },
         { role: "user", content: message },
       ],
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       temperature: 0.4,
-      max_tokens: 500,
+      // The limit also covers the model's reasoning, which is kept short and out of the answer.
+      reasoning_effort: "low",
+      include_reasoning: false,
+      max_completion_tokens: 1200,
     });
     const response = completion.choices[0]?.message?.content;
     if (!response) throw new Error("Empty completion");
